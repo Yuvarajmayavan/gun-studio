@@ -288,6 +288,9 @@ const stock = {
   }],
 };
 
+// Height of the aiming point above the rail (cm). Scopes also switch the game to its scope view.
+export const SIGHT_LINE = { iron: 3.15, reflex: 2.9, reddot: 2.9, holo: 3.2, prism4: 3.1, variable: 2.9, sniper: 3.5, thermal: 3.2 };
+export const SCOPES = ['prism4', 'variable', 'sniper', 'thermal'];
 const SMALL = { sight: ['reflex', 'reddot'], under: ['torchlaser', 'stop'], stock: ['wire', 'pdw'] };
 
 export const SLOTS = [

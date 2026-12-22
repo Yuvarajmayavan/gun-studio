@@ -1,7 +1,7 @@
 import * as THREE from '../vendor/three.js';
 import { OrbitControls, GLTFExporter } from '../vendor/three.js';
 import { GUNS, buildGun } from './guns.js';
-import { SLOTS, fits, buildPart } from './parts.js';
+import { SLOTS, SIGHT_LINE, SCOPES, fits, buildPart } from './parts.js';
 import { SKINS, ACCENTS, THEMES, skinCanvas, skinMaterial, fixedMaterials, lightRoom } from './skins.js';
 
 const $ = id => document.getElementById(id);
@@ -23,7 +23,11 @@ function tidy(s) {
   return { gun: g.id, name: String(s?.name || g.name).slice(0, 24), parts, skins: { body: skin(s?.skins?.body, 'factory'), furn: skin(s?.skins?.furn, 'factory'), add: skin(s?.skins?.add, 'factory') }, accent: ACCENTS.some(a => a[0] === s?.accent) ? s.accent : d.accent, theme: THEMES.some(t => t.id === s?.theme) ? s.theme : d.theme };
 }
 const first = () => ({ ...fresh(GUNS[0]), skins: { body: 'kolam', furn: 'factory', add: 'factory' } });
-let state = tidy(store.get('last', first())), past = [], tab = 'guns', paint = 'all', apart = false;
+// Inside the Room Wars app the page gets a small bridge called RoomWars. It can hand over a gun to change.
+const game = window.RoomWars || null;
+let gameGun = null;
+if (game) { document.documentElement.classList.add('in-game'); try { gameGun = JSON.parse(game.start() || 'null'); } catch { gameGun = null; } }
+let state = tidy(gameGun?.state || store.get('last', first())), past = [], tab = 'guns', paint = 'all', apart = false;
 const loadouts = {};
 
 /* ---------- 3D view ---------- */
@@ -314,6 +318,28 @@ async function picture(withArt) {
   if (withArt) { await document.fonts.load('780 110px Saira').catch(() => {}); x.fillStyle = t.ink; x.font = '780 118px Saira, sans-serif'; x.fontStretch = 'extra-condensed'; x.textBaseline = 'top'; x.fillText(state.name, 72, 58, W - 144); }
   return new Promise(r => c.toBlob(r, 'image/png'));
 }
+// How the game should hold and aim this gun: metres, in the exported model's space (z forward, y up).
+export function gameCard(st = state) {
+  const g = gunOf(st.gun), h = g.hold, m = g.mounts, cm = v => +(v / 100).toFixed(4), sight = st.parts.sight;
+  const line = sight && m.sight ? m.sight.y + SIGHT_LINE[sight] * (m.sight.s || 1) : h.line;
+  return { v: 1, name: st.name, kind: g.kind, base: h.base, pose: h.pose, size: h.size, gripZ: cm(h.grip[0]), gripY: cm(h.grip[1]), sightY: cm(line), scope: SCOPES.includes(sight),
+    sight: sight || '', muzzle: st.parts.muzzle || '', mag: st.parts.mag || '', under: st.parts.under || '', stock: st.parts.stock || '', state: JSON.stringify(st) };
+}
+const base64 = blob => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1]); r.onerror = no; r.readAsDataURL(blob); });
+async function equip() {
+  const b = $('equip'); if (b.disabled) return; b.disabled = true; b.lastChild.textContent = 'Fitting';
+  try {
+    await new Promise(r => setTimeout(r, 30)); // let the button show it is working
+    const data = await base64(await makeGLB()), step = 400000;
+    if (!game.begin(JSON.stringify({ ...gameCard(), id: gameGun?.id || '' }), data.length)) throw new Error('refused');
+    for (let i = 0; i < data.length; i += step) if (!game.chunk(data.slice(i, i + step))) throw new Error('chunk');
+    if (!game.finish()) throw new Error('not stored'); // the game closes this page now
+  } catch (e) { console.error(e); toast('The gun did not reach the game. Try again.'); b.disabled = false; b.lastChild.textContent = 'Equip'; }
+}
+if (game) {
+  $('equip').hidden = $('back').hidden = false; $('export').hidden = true;
+  $('equip').onclick = equip; $('back').onclick = () => game.close();
+}
 $('export').onclick = () => { $('out-info').textContent = `${state.name} has ${triangles(rig).toLocaleString('en-IN')} triangles, light enough for a phone game.`; $('out').showModal(); };
 const run = (id, fn) => { $(id).onclick = async () => { const b = $(id); b.disabled = true; try { await fn(); $('out').close(); } catch (e) { console.error(e); toast('Export failed. Close other tabs and try again.'); } b.disabled = false; }; };
 run('out-glb', async () => give(await makeGLB(), fileName('.glb')));
@@ -326,4 +352,4 @@ sync(); camera.position.copy(HOME).multiplyScalar(150);
 new ResizeObserver(resize).observe($('stage')); resize(); open('guns', false);
 requestAnimationFrame(frame);
 // For checks from the console.
-window.studio = { get state() { return state; }, set(s) { state = tidy(s); after('whole'); }, aim, makeGLB, picture, whole, GUNS, SLOTS, SKINS, fits, open, camera, controls, render: () => renderer.render(scene, camera), jobs };
+window.studio = { get state() { return state; }, set(s) { state = tidy(s); after('whole'); }, aim, makeGLB, picture, whole, GUNS, SLOTS, SKINS, fits, open, gameCard, camera, controls, render: () => renderer.render(scene, camera), jobs };

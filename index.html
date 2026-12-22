@@ -21,12 +21,14 @@
       <input id="gun-name" maxlength="24" autocomplete="off" spellcheck="false" aria-label="Gun name">
       <p id="info">Loading the workshop</p>
     </header>
+    <button type="button" id="back" hidden><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>Back to game</button>
     <div id="tools" role="group" aria-label="Actions">
       <button type="button" id="undo" disabled><svg viewBox="0 0 24 24"><path d="M9 7 4 12l5 5M4 12h10a5 5 0 0 1 0 10h-2"/></svg>Undo</button>
       <button type="button" id="shuffle"><svg viewBox="0 0 24 24"><path d="M3 7h4l10 10h4M3 17h4l3-3M14 10l3-3h4M18 4l3 3-3 3M18 14l3 3-3 3"/></svg>Shuffle</button>
       <button type="button" id="apart" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M9 9h6v6H9zM12 6V2M12 22v-4M6 12H2M22 12h-4"/></svg>Take apart</button>
       <button type="button" id="reset"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>Whole gun</button>
       <button type="button" id="save"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-5-6 5z"/></svg>Save</button>
+      <button type="button" id="equip" class="main" hidden><svg viewBox="0 0 24 24"><path d="M3 8h17v4h-7l-1 3H9l-2 5H3l2-8H3z"/></svg>Equip</button>
       <button type="button" id="export" class="main"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></svg>Export</button>
     </div>
   </section>

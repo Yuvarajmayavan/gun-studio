@@ -167,7 +167,16 @@ function adder(k) {
   grip(k, -2.6, -2.5, { len: 9.6, w: 2.9, deep: 4.4, lean: 0.3 });
 }
 
-const G = (id, name, kind, build, mounts, start) => ({ id, name, kind, build, mounts, start });
+// hold = how Room Wars puts the gun in the player's hands: which hand pose, the size in the game, where the right palm
+// sits on the grip (cm), the game weapon whose sound and strength it has, and the sight line when no sight is fitted.
+const HOLD = {
+  kestrel: { pose: 'rifle', base: 'rifle', size: 0.85, grip: [-6.7, -6.4], line: 3.8 },
+  hornet: { pose: 'rifle', base: 'smg', size: 0.88, grip: [-6.4, -6.0], line: 3.6 },
+  longbow: { pose: 'rifle', base: 'dmr', size: 0.85, grip: [-6.5, -6.6], line: 3.7 },
+  mastiff: { pose: 'shotgun', base: 'shotgun', size: 0.88, grip: [-6.6, -6.2], line: 3.8 },
+  adder: { pose: 'pistol', base: 'pistol', size: 0.98, grip: [-5.3, -3.9], line: 2.3 },
+};
+const G = (id, name, kind, build, mounts, start) => ({ id, name, kind, build, mounts, start, hold: HOLD[id] });
 
 export const GUNS = [
   G('kestrel', 'Kestrel 7', 'Assault rifle', kestrel, {

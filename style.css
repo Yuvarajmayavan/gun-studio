@@ -38,6 +38,14 @@ header { position: absolute; inset: 0 0 auto; padding: max(10px, env(safe-area-i
 #tools button.main, dialog .main { background: var(--sea); color: var(--sea-ink); }
 #tools button.main:hover, dialog .main:hover { background: #74e6d5; }
 
+/* inside the Room Wars app */
+[hidden] { display: none !important; }
+#back { position: absolute; top: max(12px, env(safe-area-inset-top)); right: 12px; min-height: 48px; padding: 0 16px 0 8px; display: flex; align-items: center; gap: 4px; border-radius: 8px; background: var(--plum); color: var(--shell); font-stretch: 84%; font-weight: 600; }
+#back svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+#back:active { transform: translateY(1px); }
+.in-game #gun-name { width: min(calc(100% - 170px), 11em); }
+.in-game #equip { flex-basis: 116px; font-weight: 700; }
+
 /* panel */
 #panel { display: flex; flex-direction: column; min-height: 0; background: var(--plum); }
 #tabs { flex: none; display: flex; overflow-x: auto; scrollbar-width: none; padding: 0 max(8px, env(safe-area-inset-left)); border-bottom: 1px solid var(--plum-line); scroll-padding-inline: 48px; }
